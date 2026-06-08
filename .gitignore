@@ -1,0 +1,28 @@
+# Python bytecode and local tooling caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# AbhiDB runtime state
+abhidb.log
+abhidb.wal
+abhidb.snapshot.json
+*.log
+*.wal
+*.snapshot.json
+
+# Local editor / assistant state
+.sixth/
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
