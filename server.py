@@ -1,4 +1,4 @@
-"""TCP server and command handling for AbhiDB."""
+"""TCP server and command handling for KernletDB."""
 
 from __future__ import annotations
 
@@ -66,7 +66,7 @@ class ClientState:
 
 
 class AbhiServer:
-    """The AbhiDB TCP server and command dispatcher."""
+    """The KernletDB TCP server and command dispatcher."""
 
     def __init__(self, config: Optional[ServerConfig] = None) -> None:
         """Wire together the store, persistence layer, logging, and handlers."""
@@ -158,7 +158,7 @@ class AbhiServer:
         self._running = True
 
         self.log.info(
-            "AbhiDB listening on %s:%d (max %d clients)",
+            "KernletDB listening on %s:%d (max %d clients)",
             self.config.host,
             self.config.port,
             self.config.max_clients,
@@ -667,7 +667,7 @@ def main() -> None:
     """Parse CLI flags and start the server."""
     import argparse
 
-    parser = argparse.ArgumentParser(description="AbhiDB server")
+    parser = argparse.ArgumentParser(description="KernletDB server")
     parser.add_argument("--host", default="127.0.0.1", help="bind address")
     parser.add_argument("--port", type=int, default=6380, help="listen port")
     parser.add_argument(
