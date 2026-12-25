@@ -7,6 +7,7 @@ import socket
 import sys
 import time
 from typing import List, Optional
+from uuid import uuid4
 
 import protocol
 
@@ -155,20 +156,34 @@ def benchmark(host: str, port: int, count: int = 1000) -> None:
 
     print(f"{BOLD}AbhiDB benchmark{RESET} -- {count} SET + {count} GET ops\n")
 
-    # --- SET phase -------------------------------------------------------
-    start = time.perf_counter()
-    for index in range(count):
-        client.send(f"SET bench:key:{index} value{index}")
-    set_elapsed = time.perf_counter() - start
+    # Use a fresh namespace so a benchmark cannot overwrite or flush user keys.
+    prefix = f"bench:{uuid4().hex}:"
+    keys = [f"{prefix}{index}" for index in range(count)]
+    try:
+        start = time.perf_counter()
+        for index, key in enumerate(keys):
+            reply = client.send(f"SET {key} value{index} EX 3600")
+            if reply.kind != "status" or reply.value != "OK":
+                raise RuntimeError(f"Benchmark SET failed: {reply.value}")
+        set_elapsed = time.perf_counter() - start
 
-    # --- GET phase -------------------------------------------------------
-    start = time.perf_counter()
-    for index in range(count):
-        client.send(f"GET bench:key:{index}")
-    get_elapsed = time.perf_counter() - start
-
-    client.send("FLUSH")
-    client.close()
+        start = time.perf_counter()
+        for index, key in enumerate(keys):
+            reply = client.send(f"GET {key}")
+            if reply.kind != "bulk" or reply.value != f"value{index}":
+                raise RuntimeError("Benchmark GET returned an unexpected value")
+        get_elapsed = time.perf_counter() - start
+    finally:
+        try:
+            # Bound the size of each cleanup command.
+            for offset in range(0, len(keys), 50):
+                reply = client.send("DELETE " + " ".join(keys[offset:offset + 50]))
+                if reply.kind != "int":
+                    raise RuntimeError(f"Benchmark cleanup failed: {reply.value}")
+        except (OSError, RuntimeError, ValueError) as exc:
+            print(f"Benchmark cleanup incomplete: {exc}", file=sys.stderr)
+        finally:
+            client.close()
 
     set_ops = count / set_elapsed if set_elapsed else float("inf")
     get_ops = count / get_elapsed if get_elapsed else float("inf")
