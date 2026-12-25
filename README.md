@@ -8,7 +8,7 @@ logging, and JSON snapshots.
 The project is meant to show how a simple database can be built from the ground
 up without external dependencies.
 
-[Devpost project](https://devpost.com/software/abhidb)
+[Devpost project](https://devpost.com/software/abhidb) · [Static quickstart](docs/index.html)
 
 ## Features
 
@@ -76,11 +76,14 @@ Connect to a custom port:
 python client.py --port 6399
 ```
 
-Run the simple benchmark:
+For a quick benchmark on a disposable local server, use a small count:
 
 ```bash
-python client.py --benchmark
+python client.py --port 6399 --benchmark --count 100
 ```
+
+The current client uses per-run temporary keys and deletes only its own keys.
+Older revisions may send `FLUSH`; never point them at a database you want to keep.
 
 ## Example Session
 
@@ -189,14 +192,34 @@ This keeps recovery simple:
 
 1. Load the last snapshot.
 2. Replay writes that happened after that snapshot.
-3. Drop keys whose TTL has already expired.
+3. Drop keys whose snapshot expiration deadline has already passed.
+
+Known limitation: `SET ... EX` and `EXPIRE` in a WAL-only tail replay their
+relative TTL at startup. A key in that tail can live longer after a restart.
+TTL deadlines already captured in a snapshot are not restarted. Do not rely
+on AbhiDB for expiry-sensitive or production data.
 
 By default, the WAL is flushed but not fsync'd after every write. That keeps the
-demo fast. For stronger durability, set `wal_fsync=True` in `ServerConfig`.
+demo simple. `wal_fsync=True` in `ServerConfig` flushes individual WAL appends to
+disk, but does not guarantee crash-atomic recovery. WAL write failures are logged;
+AbhiDB is not suitable for durable production storage.
+
+## Smoke test
+
+```bash
+python tests/smoke.py
+```
+
+The standard-library test starts a real server on loopback using temporary
+state, tests command replies and expiration, restarts the server to exercise
+snapshot and WAL recovery, and verifies that the benchmark preserves other keys.
+Verified with Python 3.13.2 on Windows.
 
 ## Notes
 
 This is an educational database project, not a production Redis replacement.
+The protocol is AbhiDB-specific and is not Redis-compatible. Keep the server on
+`127.0.0.1`: it has no authentication or TLS. Do not expose it to a network.
 The goal is to make the internals readable: command parsing, event-loop based
 networking, data structures, persistence, and recovery are all kept in separate
 files.
