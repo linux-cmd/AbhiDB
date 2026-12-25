@@ -1,6 +1,9 @@
-# AbhiDB
+# KernletDB
 
-AbhiDB is a small Redis-style in-memory key-value database written in Python by
+*Formerly AbhiDB.* Existing repository and Devpost links, wire protocol, and
+runtime filenames remain unchanged so older clients and saved data stay usable.
+
+KernletDB is a small Redis-style in-memory key-value database written in Python by
 Abhijay Panwar. It uses only the Python standard library and includes a TCP
 server, an interactive client, a custom wire protocol, TTL support, write-ahead
 logging, and JSON snapshots.
@@ -8,7 +11,7 @@ logging, and JSON snapshots.
 The project is meant to show how a simple database can be built from the ground
 up without external dependencies.
 
-[Devpost project](https://devpost.com/software/abhidb) · [Static quickstart](docs/index.html)
+[Original Devpost project (AbhiDB)](https://devpost.com/software/abhidb) · [Static quickstart](docs/index.html)
 
 ## Features
 
@@ -88,15 +91,15 @@ Older revisions may send `FLUSH`; never point them at a database you want to kee
 ## Example Session
 
 ```text
-abhidb> SET user:1 alice
+kernletdb> SET user:1 alice
 OK
-abhidb> GET user:1
+kernletdb> GET user:1
 alice
-abhidb> INCR visits
+kernletdb> INCR visits
 (integer) 1
-abhidb> KEYS user:*
+kernletdb> KEYS user:*
 1) user:1
-abhidb> PING
+kernletdb> PING
 PONG
 ```
 
@@ -182,7 +185,7 @@ GET hello
 
 ## Persistence
 
-AbhiDB uses a write-ahead log and snapshots.
+KernletDB uses a write-ahead log and snapshots.
 
 Every write command is appended to `abhidb.wal` before it is applied in memory.
 Snapshots are written to `abhidb.snapshot.json` on a timer and when `SAVE` is
@@ -197,12 +200,12 @@ This keeps recovery simple:
 Known limitation: `SET ... EX` and `EXPIRE` in a WAL-only tail replay their
 relative TTL at startup. A key in that tail can live longer after a restart.
 TTL deadlines already captured in a snapshot are not restarted. Do not rely
-on AbhiDB for expiry-sensitive or production data.
+on KernletDB for expiry-sensitive or production data.
 
 By default, the WAL is flushed but not fsync'd after every write. That keeps the
 demo simple. `wal_fsync=True` in `ServerConfig` flushes individual WAL appends to
 disk, but does not guarantee crash-atomic recovery. WAL write failures are logged;
-AbhiDB is not suitable for durable production storage.
+KernletDB is not suitable for durable production storage.
 
 ## Smoke test
 
@@ -218,7 +221,7 @@ Verified with Python 3.13.2 on Windows.
 ## Notes
 
 This is an educational database project, not a production Redis replacement.
-The protocol is AbhiDB-specific and is not Redis-compatible. Keep the server on
+The protocol is KernletDB-specific and is not Redis-compatible. Keep the server on
 `127.0.0.1`: it has no authentication or TLS. Do not expose it to a network.
 The goal is to make the internals readable: command parsing, event-loop based
 networking, data structures, persistence, and recovery are all kept in separate
