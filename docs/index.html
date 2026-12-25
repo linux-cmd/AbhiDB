@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Run AbhiDB locally and see how an in-memory key-value database persists its data.">
+<title>AbhiDB | Local quickstart</title>
+<style>
+:root{color-scheme:light;--ink:#17242b;--muted:#43545c;--accent:#07594c;--line:#cedbd8;--paper:#f4f8f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.6 system-ui,sans-serif}
+main,footer{width:min(100% - 2rem,54rem);margin-inline:auto}
+header,section{padding:clamp(1rem,4vw,2rem);margin-block:1rem;background:#fff;border:1px solid var(--line);border-radius:1rem}
+h1,h2{line-height:1.15;margin:.3em 0}
+h1{font-size:clamp(2.5rem,12vw,4rem)}
+a{color:var(--accent)}
+p{margin:.65em 0}
+nav{display:flex;flex-wrap:wrap;gap:1rem}
+.kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem}
+small,footer{color:var(--muted)}
+pre{padding:1rem;overflow:auto;background:#182729;color:#eafaf0;border-radius:.65rem}
+code{font-family:ui-monospace,Consolas,monospace}
+.notice{border-left:.25rem solid var(--accent);padding-left:1rem}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="kicker">Python · Standard library only</p>
+<h1>AbhiDB</h1>
+<p>A small in-memory key-value database with a localhost TCP server, a command-line client, and disk recovery. Built to make the internals readable.</p>
+<nav aria-label="Project links">
+<a href="#quickstart">Run locally</a>
+<a href="https://github.com/linux-cmd/AbhiDB">Source on GitHub</a>
+<a href="https://devpost.com/software/abhidb">Devpost</a>
+</nav>
+</header>
+<section id="quickstart">
+<h2>Run it in two terminals</h2>
+<p>From a copy of the repository, start the server:</p>
+<pre><code>python server.py</code></pre>
+<p>In a second terminal, connect the client:</p>
+<pre><code>python client.py</code></pre>
+<p>Try a string, a short-lived key, and a snapshot:</p>
+<pre><code>SET example "hello world"
+GET example
+SET short temporary EX 10
+TTL short
+SAVE</code></pre>
+<p>Restart the server from the same directory and <code>GET example</code> again. AbhiDB stores its test data in local WAL and snapshot files.</p>
+</section>
+<section>
+<h2>Verify the round trip</h2>
+<pre><code>python tests/smoke.py</code></pre>
+<p>The smoke test starts a real localhost server with temporary data, checks expiration, restarts it to verify snapshot and log recovery, and checks that the benchmark leaves unrelated keys alone.</p>
+</section>
+<section>
+<h2>Project limits</h2>
+<p class="notice">This is a static guide, not a hosted database. Keep AbhiDB on localhost. It has no authentication or TLS and does not speak the Redis wire protocol.</p>
+<p>Relative expiry in the WAL can restart after a process restart. Snapshots preserve the recorded absolute expiration deadline. This is a learning project, not durable production storage.</p>
+</section>
+</main>
+<footer><p>Built by Abhijay Panwar.</p></footer>
+</body>
+</html>

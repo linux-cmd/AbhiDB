@@ -25,6 +25,7 @@ __author__ = "Abhijay Panwar"
 WRITE_COMMANDS = {
     "SET",
     "DELETE",
+    "DEL",
     "INCR",
     "LPUSH",
     "LPOP",
