@@ -1,4 +1,4 @@
-"""Interactive AbhiDB client and small benchmark runner."""
+"""Interactive KernletDB client and small benchmark runner."""
 
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ def _enable_ansi() -> None:
 
 
 class AbhiClient:
-    """A thin synchronous client wrapping a single TCP connection to AbhiDB."""
+    """A thin synchronous client wrapping a single TCP connection to KernletDB."""
 
     def __init__(self, host: str = "127.0.0.1", port: int = 6380) -> None:
         """Connect and set up a buffered reader for replies."""
@@ -99,13 +99,13 @@ def repl(host: str, port: int) -> None:
         print(f"{RED}Could not connect to {host}:{port} -- {exc}{RESET}")
         sys.exit(1)
 
-    print(f"{BOLD}AbhiDB CLI{RESET} -- connected to {host}:{port}")
+    print(f"{BOLD}KernletDB CLI{RESET} -- connected to {host}:{port}")
     print(f"Type commands, or {CYAN}HELP{RESET} / {CYAN}QUIT{RESET}.")
 
     try:
         while True:
             try:
-                line = input(f"{BOLD}abhidb>{RESET} ").strip()
+                line = input(f"{BOLD}kernletdb>{RESET} ").strip()
             except EOFError:
                 print()
                 break
@@ -154,7 +154,7 @@ def benchmark(host: str, port: int, count: int = 1000) -> None:
         print(f"{RED}Could not connect to {host}:{port} -- {exc}{RESET}")
         sys.exit(1)
 
-    print(f"{BOLD}AbhiDB benchmark{RESET} -- {count} SET + {count} GET ops\n")
+    print(f"{BOLD}KernletDB benchmark{RESET} -- {count} SET + {count} GET ops\n")
 
     # Use a fresh namespace so a benchmark cannot overwrite or flush user keys.
     prefix = f"bench:{uuid4().hex}:"
@@ -199,7 +199,7 @@ def benchmark(host: str, port: int, count: int = 1000) -> None:
 
 def main(argv: Optional[List[str]] = None) -> None:
     """Parse arguments and choose REPL or benchmark mode."""
-    parser = argparse.ArgumentParser(description="AbhiDB interactive client")
+    parser = argparse.ArgumentParser(description="KernletDB interactive client")
     parser.add_argument("--host", default="127.0.0.1", help="server host")
     parser.add_argument("--port", type=int, default=6380, help="server port")
     parser.add_argument(
