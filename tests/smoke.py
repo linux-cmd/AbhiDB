@@ -1,4 +1,4 @@
-"""Exercise the real AbhiDB server and client using only disposable files."""
+"""Exercise the real KernletDB server and client using only disposable files."""
 
 import os
 import socket
@@ -65,6 +65,7 @@ def run():
         with server(data) as port:
             with commands(port) as send:
                 assert send("PING") == "PONG"
+                assert send("INFO").startswith("# AbhiDB"), "legacy INFO framing changed"
                 assert send('SET example "hello world"') == "OK"
                 assert send("GET example") == "hello world"
                 assert send("TTL example") == -1
@@ -95,7 +96,18 @@ def run():
                 capture_output=True, text=True, encoding="utf-8", timeout=10,
                 check=True,
             )
+            assert "KernletDB benchmark" in result.stdout
             assert "5 SET + 5 GET ops" in result.stdout
+            interactive = subprocess.run(
+                [sys.executable, str(ROOT / "client.py"), "--port", str(port)],
+                cwd=data, input="PING\nQUIT\n",
+                env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+                capture_output=True, text=True, encoding="utf-8", timeout=10,
+                check=True,
+            )
+            assert "KernletDB CLI" in interactive.stdout
+            assert "kernletdb>" in interactive.stdout
+            assert "PONG" in interactive.stdout
             with commands(port) as send:
                 assert send("GET example") == "hello world"
                 assert send("KEYS bench:*") == []
@@ -103,7 +115,10 @@ def run():
             with commands(port) as send:
                 assert send("GET example") == "hello world"
                 assert send("KEYS bench:*") == []
-    print("PASS: TCP SET/GET/TTL, snapshot and WAL restart, DEL recovery, benchmark isolation")
+        assert (data / "abhidb.wal").is_file()
+        assert (data / "abhidb.snapshot.json").is_file()
+        assert (data / "abhidb.log").is_file()
+    print("PASS: KernletDB CLI branding, TCP SET/GET/TTL, snapshot and WAL restart, DEL recovery, benchmark isolation")
 
 
 if __name__ == "__main__":
