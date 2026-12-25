@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Run AbhiDB locally and see how an in-memory key-value database persists its data.">
-<title>AbhiDB | Local quickstart</title>
+<meta name="description" content="Run KernletDB locally and see how an in-memory key-value database persists its data.">
+<title>KernletDB | Local quickstart</title>
 <style>
 :root{color-scheme:light;--ink:#17242b;--muted:#43545c;--accent:#07594c;--line:#cedbd8;--paper:#f4f8f6}
 *{box-sizing:border-box}
@@ -27,7 +27,8 @@ code{font-family:ui-monospace,Consolas,monospace}
 <main>
 <header>
 <p class="kicker">Python · Standard library only</p>
-<h1>AbhiDB</h1>
+<h1>KernletDB</h1>
+<p><small>Formerly AbhiDB. Same protocol, data files, and project links.</small></p>
 <p>A small in-memory key-value database with a localhost TCP server, a command-line client, and disk recovery. Built to make the internals readable.</p>
 <nav aria-label="Project links">
 <a href="#quickstart">Run locally</a>
@@ -47,7 +48,7 @@ GET example
 SET short temporary EX 10
 TTL short
 SAVE</code></pre>
-<p>Restart the server from the same directory and <code>GET example</code> again. AbhiDB stores its test data in local WAL and snapshot files.</p>
+<p>Restart the server from the same directory and <code>GET example</code> again. KernletDB stores its test data in local WAL and snapshot files.</p>
 </section>
 <section>
 <h2>Verify the round trip</h2>
@@ -56,7 +57,7 @@ SAVE</code></pre>
 </section>
 <section>
 <h2>Project limits</h2>
-<p class="notice">This is a static guide, not a hosted database. Keep AbhiDB on localhost. It has no authentication or TLS and does not speak the Redis wire protocol.</p>
+<p class="notice">This is a static guide, not a hosted database. Keep KernletDB on localhost. It has no authentication or TLS and does not speak the Redis wire protocol.</p>
 <p>Relative expiry in the WAL can restart after a process restart. Snapshots preserve the recorded absolute expiration deadline. This is a learning project, not durable production storage.</p>
 </section>
 </main>
