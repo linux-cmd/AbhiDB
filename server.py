@@ -88,11 +88,9 @@ class AbhiServer:
         # Pub/sub: channel name -> set of subscribed client file descriptors.
         self._channels: Dict[str, Set[int]] = {}
 
-        # Observability counters.
         self._start_time = time.time()
         self._total_commands = 0
 
-        # Dispatch table mapping upper-cased command names to handlers.
         self._handlers: Dict[str, Callable[[List[str], ClientState], bytes]] = {
             "PING": self._cmd_ping,
             "SET": self._cmd_set,
@@ -291,7 +289,7 @@ class AbhiServer:
             return
 
         client.inbuf += chunk
-        # Commands are newline-delimited inline lines; process every complete one.
+        # A read can split a command. Leave the tail here for the next read.
         while b"\n" in client.inbuf:
             line, client.inbuf = client.inbuf.split(b"\n", 1)
             text = line.rstrip(b"\r").decode(protocol.ENCODING, errors="replace")
